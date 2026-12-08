@@ -139,6 +139,19 @@ pub(super) fn danger_buttons(ui: &mut Ui, t: &Tokens, ok: &str, ok_enabled: bool
     pair(ui, t, widgets::ButtonKind::Danger, ok, ok_enabled)
 }
 
+/// As [`danger_buttons`], but Enter presses `ok` too (nothing in the dialog having the keys):
+/// mail deleted for good, asked after Ctrl+Delete or Delete in Deleted Items, is confirmed from
+/// the keyboard as it was asked. Only that question: a folder's, an account's or a contact's
+/// stay with the mouse or Tab.
+pub(super) fn danger_buttons_enter(ui: &mut Ui, t: &Tokens, ok: &str, ok_enabled: bool) -> (bool, bool) {
+    let mut res = danger_buttons(ui, t, ok, ok_enabled);
+    let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
+    if enter && ok_enabled && ui.memory(|m| m.focused().is_none()) {
+        res.0 = true;
+    }
+    res
+}
+
 /// A dialog's main button `ok` and another that leaves it as it is, called `other` where Cancel
 /// isn't what it does (AutoArchive's question: Not now, which asks again later).
 pub(super) fn buttons_or(ui: &mut Ui, t: &Tokens, ok: &str, other: &str, ok_enabled: bool) -> (bool, bool) {

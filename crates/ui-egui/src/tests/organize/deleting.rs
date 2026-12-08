@@ -125,3 +125,26 @@ fn ctrl_delete_deletes_for_good_and_asks_first() {
     frame(&ctx, &mut a, vec![key(Key::Delete, Modifiers::COMMAND)]);
     assert_eq!(a.session.list.len(), n, "no mail deleted while typing");
 }
+
+/// Asked from the keyboard, answered from it: Enter after Ctrl+Delete deletes for good (the red
+/// Delete took a click or Tab); Esc leaves the mail as it was.
+#[test]
+fn enter_answers_ctrl_delete() {
+    let (mut a, _) = app("delete-ctrl-enter");
+    let ctx = egui::Context::default();
+    frame(&ctx, &mut a, vec![]);
+    let target = a.session.row_keys().first().cloned().expect("a message in the Inbox");
+    a.run("list.select", json!({"key": target.to_id()}));
+    frame(&ctx, &mut a, vec![key(Key::Delete, Modifiers::COMMAND)]);
+    assert!(matches!(a.ui.dialog, Some(Dialog::ConfirmDelete { .. })), "asked");
+    frame(&ctx, &mut a, vec![key(Key::Escape, Modifiers::NONE)]);
+    assert!(a.ui.dialog.is_none() && a.session.row_keys().contains(&target), "Esc: nothing deleted");
+
+    a.run("list.select", json!({"key": target.to_id()}));
+    frame(&ctx, &mut a, vec![key(Key::Delete, Modifiers::COMMAND)]);
+    assert!(matches!(a.ui.dialog, Some(Dialog::ConfirmDelete { .. })), "asked again");
+    frame(&ctx, &mut a, vec![key(Key::Enter, Modifiers::NONE)]);
+    frame(&ctx, &mut a, vec![]);
+    assert!(a.ui.dialog.is_none(), "answered");
+    assert!(!a.session.row_keys().contains(&target), "Enter deleted it");
+}

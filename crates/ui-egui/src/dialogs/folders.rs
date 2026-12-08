@@ -13,7 +13,8 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
                 tf!("These {n} messages will be deleted for good. This can't be undone.", n = count)
             };
             ui.label(RichText::new(what).color(t.dim));
-            let (ok, cancel) = danger_buttons(ui, t, "Delete", true);
+            // Enter deletes too: asked from the keyboard, answered from it.
+            let (ok, cancel) = danger_buttons_enter(ui, t, "Delete", true);
             if ok {
                 // A row's own Delete: its message alone, as the button does.
                 acts.push(match one {

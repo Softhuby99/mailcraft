@@ -25,6 +25,7 @@ Thanks to Peter Páleník for reviewing the Slovak translation (#410).
 - More for keyboard shortcuts of your own (#414): commands that go to the next or previous unread message (on to the next folder too, if you like), open the next or previous folder, collapse or expand the one open, and scroll the message being read, each for a key in `keymap.json` ([how](docs/keyboard.md)).
 - **Keyboard shortcuts**, in **File › Options › General**, lists every key and what it does, your own from `keymap.json` first (#414).
 - **Ctrl+Delete** deletes the selected mail for good, from any folder, without it going to **Deleted Items** first. MailCraft asks first, as it does in Deleted Items, unless **Ask before deleting for good** is off. In a text box, Ctrl+Delete still deletes the next word.
+- In the question **Delete permanently?** about mail, **Enter** deletes, as clicking **Delete** does, and **Esc** leaves it.
 
 ### Changed
 
