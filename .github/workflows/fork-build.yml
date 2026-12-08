@@ -1,0 +1,60 @@
+name: Fork build (Linux)
+
+# This fork's own Linux build, on every push to main or by hand (Actions › Fork build › Run
+# workflow): an AppImage and a tar.gz, published as the pre-release `fork-latest`, replaced each
+# time. A developer build (no MAILCRAFT_UPDATE_CHANNEL, docs/updates.md): it never updates itself,
+# so the original project's releases don't replace it and what this fork adds stays.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-build
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux x86_64
+    # Built on Ubuntu 22.04 (glibc 2.35), as release.yml does, so it runs on newer distros too.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev \
+            libasound2-dev libdbus-1-dev pkg-config desktop-file-utils zsync
+      - name: Rust (stable)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: fork-linux-x86_64
+      - name: Build and package (AppImage, tar.gz)
+        run: packaging/linux/package.sh --formats "appimage tar"
+      - name: Check the AppImage starts
+        run: |
+          for appimage in dist/release/*.AppImage; do
+            chmod +x "$appimage"
+            APPIMAGE_EXTRACT_AND_RUN=1 "$appimage" --version
+          done
+      - name: Publish as the pre-release fork-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete fork-latest --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create fork-latest dist/release/*.AppImage dist/release/*.tar.gz \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Fork build (Linux)" \
+            --notes "MailCraft from ${GITHUB_SHA::7} of this fork. Download the .AppImage, make it executable (chmod +x) and start it. It doesn't update itself: a new push to main builds a new one here."
