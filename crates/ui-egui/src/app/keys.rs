@@ -211,9 +211,9 @@ impl MailApp {
             }
             return true;
         }
-        // In a text box these edit the text (select all, undo, redo, the next word deleted): not
-        // the selected mail deleted for good by Ctrl+Delete.
-        if typing && matches!(combo, "Mod+A" | "Mod+Z" | "Mod+Y" | "Mod+Shift+Z" | "Mod+Delete") {
+        // In a text box these edit the text (select all, undo, redo, the next word deleted, cut):
+        // not the selected mail deleted for good by Ctrl+Delete or Shift+Delete.
+        if typing && matches!(combo, "Mod+A" | "Mod+Z" | "Mod+Y" | "Mod+Shift+Z" | "Mod+Delete" | "Shift+Delete") {
             return true;
         }
         // Ctrl+A in the attachments selects them all, as Outlook's does.

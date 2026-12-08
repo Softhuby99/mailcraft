@@ -26,6 +26,7 @@ Thanks to Peter Páleník for reviewing the Slovak translation (#410).
 - **Keyboard shortcuts**, in **File › Options › General**, lists every key and what it does, your own from `keymap.json` first (#414).
 - **Ctrl+Delete** deletes the selected mail for good, from any folder, without it going to **Deleted Items** first. MailCraft asks first, as it does in Deleted Items, unless **Ask before deleting for good** is off. In a text box, Ctrl+Delete still deletes the next word.
 - In the question **Delete permanently?** about mail, **Enter** deletes, as clicking **Delete** does, and **Esc** leaves it.
+- **Shift+Delete** deletes the selected mail for good too, as Ctrl+Delete does (one message or many), asked first; in a text box it still cuts.
 
 ### Changed
 

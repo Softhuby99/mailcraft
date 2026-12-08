@@ -50,9 +50,9 @@ what they are.
 MailCraft asks before what it can't undo, so a key never runs those commands: removing an
 account, deleting a contact, emptying or deleting a folder, or deleting mail for good (a
 `"permanent"` param). A key bound to `mail.delete` asks first in Deleted Items, as the Delete
-key does. `mail.deletePermanently` (Ctrl+Delete) deletes mail for good from any folder and asks
-first too (unless **Ask before deleting for good** is off), so a key of yours may run it:
-`"Shift+Delete": "mail.deletePermanently"`.
+key does. `mail.deletePermanently` (Ctrl+Delete or Shift+Delete) deletes mail for good from any folder
+and asks first too (unless **Ask before deleting for good** is off), so a key of yours may run
+it as well.
 
 A file MailCraft can't read leaves its own shortcuts as they are, and says why. An entry it can't
 use (a command id it doesn't have, a key it doesn't know) is left out: MailCraft says which, and

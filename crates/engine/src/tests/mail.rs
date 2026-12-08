@@ -137,7 +137,7 @@ fn delete_permanently_skips_deleted_items() {
     assert!(!s.list.iter().any(|m| m.subject == "Sound mix, version 3"), "gone for good: Undo doesn't bring it back");
     let reg = s.registry();
     let spec = reg.get("mail.deletePermanently").unwrap();
-    assert_eq!(spec.shortcut, "Mod+Delete");
+    assert_eq!(spec.shortcut, "Mod+Delete / Shift+Delete");
     assert!(spec.asks.is_some_and(|f| f(&s, &json!({}))), "agents are asked first");
 }
 

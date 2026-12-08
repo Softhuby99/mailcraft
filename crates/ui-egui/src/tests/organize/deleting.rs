@@ -148,3 +148,42 @@ fn enter_answers_ctrl_delete() {
     assert!(a.ui.dialog.is_none(), "answered");
     assert!(!a.session.row_keys().contains(&target), "Enter deleted it");
 }
+
+/// Shift+Delete, as Outlook has it, deletes the selected mail for good as Ctrl+Delete does:
+/// several messages at once, asked once, Enter answering. Typing, it's the text box's (cut).
+#[test]
+fn shift_delete_deletes_several_for_good() {
+    let (mut a, _) = app("delete-shift-several");
+    let ctx = egui::Context::default();
+    frame(&ctx, &mut a, vec![]);
+    let trash = a
+        .session
+        .account("sample")
+        .and_then(|acc| acc.folder(mailcraft_engine::model::FolderRole::Trash))
+        .map(|f| f.path.clone())
+        .expect("Deleted Items");
+    let in_trash = held(&a, &trash);
+    let rows = a.session.row_keys();
+    let (first, second) = (rows.first().cloned().expect("a message"), rows.get(1).cloned().expect("a second message"));
+    a.run("list.select", json!({"key": first.to_id()}));
+    a.run("list.select", json!({"key": second.to_id(), "add": true}));
+    frame(&ctx, &mut a, vec![key(Key::Delete, Modifiers::SHIFT)]);
+    assert!(matches!(a.ui.dialog, Some(Dialog::ConfirmDelete { count, one: None }) if count >= 2), "asked once, for both: {:?}", a.ui.dialog);
+    assert!(a.session.row_keys().contains(&first) && a.session.row_keys().contains(&second), "not deleted yet");
+    frame(&ctx, &mut a, vec![key(Key::Enter, Modifiers::NONE)]);
+    frame(&ctx, &mut a, vec![]);
+    assert!(a.ui.dialog.is_none(), "answered");
+    let left = a.session.row_keys();
+    assert!(!left.contains(&first) && !left.contains(&second), "both deleted");
+    assert_eq!(held(&a, &trash), in_trash, "not moved into Deleted Items");
+
+    // A new message's To box has the keyboard: Shift+Delete cuts there.
+    let still = left.first().cloned().expect("a message left");
+    a.run("list.select", json!({"key": still.to_id()}));
+    frame(&ctx, &mut a, vec![key(Key::N, Modifiers::COMMAND)]);
+    frame(&ctx, &mut a, vec![]);
+    assert!(ctx.text_edit_focused(), "the To box has the keyboard");
+    let n = a.session.list.len();
+    frame(&ctx, &mut a, vec![key(Key::Delete, Modifiers::SHIFT)]);
+    assert!(a.ui.dialog.is_none() && a.session.list.len() == n, "no mail deleted while typing");
+}
