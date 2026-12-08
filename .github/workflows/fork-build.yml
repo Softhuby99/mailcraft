@@ -53,8 +53,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Under a name without the version too, so one address always gets the newest:
+          # releases/download/fork-latest/mailcraft-linux-x86_64.AppImage
+          for f in dist/release/*.AppImage; do mv "$f" dist/release/mailcraft-linux-x86_64.AppImage; done
           gh release delete fork-latest --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
-          gh release create fork-latest dist/release/*.AppImage dist/release/*.tar.gz \
+          gh release create fork-latest dist/release/mailcraft-linux-x86_64.AppImage dist/release/*.tar.gz \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Fork build (Linux)" \
             --notes "MailCraft from ${GITHUB_SHA::7} of this fork. Download the .AppImage, make it executable (chmod +x) and start it. It doesn't update itself: a new push to main builds a new one here."
