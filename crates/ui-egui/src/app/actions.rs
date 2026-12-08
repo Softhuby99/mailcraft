@@ -516,6 +516,9 @@ impl MailApp {
         if id == "mail.delete" && p.get("permanent").is_none() && self.ask_before_deleting() {
             return;
         }
+        if id == "mail.deletePermanently" && self.ask_before_deleting_for_good() {
+            return;
+        }
         if id == "list.rowAction" && p.get("permanent").is_none() && self.ask_before_row_delete(&p) {
             return;
         }

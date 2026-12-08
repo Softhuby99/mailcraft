@@ -64,3 +64,64 @@ fn a_rows_delete_in_deleted_items_asks_first() {
     frame(&ctx, &mut a, vec![]);
     assert!(a.ui.dialog.is_none() && a.session.row_keys().len() == 1, "deleted unasked, as set");
 }
+
+/// How many messages a folder of the sample account holds, as kept on disk.
+fn held(a: &MailApp, folder: &str) -> usize {
+    a.session.store.as_ref().and_then(|s| s.load_folder("sample", folder).ok()).map_or(0, |f| f.messages.len())
+}
+
+/// Ctrl+Delete deletes the selected mail for good, not into Deleted Items: asked first, as
+/// deleting from Deleted Items is, and unasked once the setting is off. Typing, it's the text
+/// box's (the next word deleted), not the mail's.
+#[test]
+fn ctrl_delete_deletes_for_good_and_asks_first() {
+    let (mut a, _) = app("delete-ctrl-for-good");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&ctx, &mut a, vec![]);
+    let trash = a
+        .session
+        .account("sample")
+        .and_then(|acc| acc.folder(mailcraft_engine::model::FolderRole::Trash))
+        .map(|f| f.path.clone())
+        .expect("Deleted Items");
+    let in_trash = held(&a, &trash);
+    let target = a.session.row_keys().first().cloned().expect("a message in the Inbox");
+    a.run("list.select", json!({"key": target.to_id()}));
+    frame(&ctx, &mut a, vec![key(Key::Delete, Modifiers::COMMAND)]);
+    assert!(matches!(&a.ui.dialog, Some(Dialog::ConfirmDelete { count: 1, one: None })), "asked: {:?}", a.ui.dialog);
+    assert!(a.session.row_keys().contains(&target), "not deleted yet");
+    // The question's Delete: gone for good, not into Deleted Items.
+    frame(&ctx, &mut a, vec![]);
+    let id = egui::Id::unique(("dialog", std::mem::discriminant(a.ui.dialog.as_ref().unwrap())));
+    let question = ctx.memory(|m| m.area_rect(id)).expect("the question");
+    let ok = named(&ctx, &mut a, SIZE)
+        .iter()
+        .filter(|n| n.role == Role::Button && n.label.as_deref() == Some("Delete"))
+        .filter_map(Named::centre)
+        .find(|c| question.contains(*c));
+    click(&ctx, &mut a, ok.expect("the question's Delete"));
+    frame(&ctx, &mut a, vec![]);
+    assert!(a.ui.dialog.is_none());
+    assert!(!a.session.row_keys().contains(&target), "deleted");
+    assert_eq!(held(&a, &trash), in_trash, "not moved into Deleted Items");
+
+    // Not asked once the setting is off.
+    a.run("view.confirmDelete", json!({"on": false}));
+    let next = a.session.row_keys().first().cloned().expect("another message");
+    a.run("list.select", json!({"key": next.to_id()}));
+    frame(&ctx, &mut a, vec![key(Key::Delete, Modifiers::COMMAND)]);
+    assert!(a.ui.dialog.is_none(), "unasked, as set");
+    assert!(!a.session.row_keys().contains(&next), "deleted at once");
+    assert_eq!(held(&a, &trash), in_trash, "for good, as before");
+
+    // A new message's To box has the keyboard: Ctrl+Delete edits its text.
+    let left = a.session.row_keys().first().cloned().expect("a message left");
+    a.run("list.select", json!({"key": left.to_id()}));
+    frame(&ctx, &mut a, vec![key(Key::N, Modifiers::COMMAND)]);
+    frame(&ctx, &mut a, vec![]);
+    assert!(ctx.text_edit_focused(), "the To box has the keyboard");
+    let n = a.session.list.len();
+    frame(&ctx, &mut a, vec![key(Key::Delete, Modifiers::COMMAND)]);
+    assert_eq!(a.session.list.len(), n, "no mail deleted while typing");
+}

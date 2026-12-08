@@ -211,8 +211,9 @@ impl MailApp {
             }
             return true;
         }
-        // In a text box these edit the text (select all, undo, redo).
-        if typing && matches!(combo, "Mod+A" | "Mod+Z" | "Mod+Y" | "Mod+Shift+Z") {
+        // In a text box these edit the text (select all, undo, redo, the next word deleted): not
+        // the selected mail deleted for good by Ctrl+Delete.
+        if typing && matches!(combo, "Mod+A" | "Mod+Z" | "Mod+Y" | "Mod+Shift+Z" | "Mod+Delete") {
             return true;
         }
         // Ctrl+A in the attachments selects them all, as Outlook's does.
@@ -286,6 +287,9 @@ impl MailApp {
         if id == "mail.delete" && self.ask_before_deleting() {
             return true;
         }
+        if id == "mail.deletePermanently" && self.ask_before_deleting_for_good() {
+            return true;
+        }
         if id == "mail.move" {
             self.ui.dialog = Some(Dialog::move_to());
             return true;
@@ -298,6 +302,18 @@ impl MailApp {
     /// Whether it was asked (and the delete waits for the answer).
     pub(crate) fn ask_before_deleting(&mut self) -> bool {
         if !self.needs_delete_confirm() {
+            return false;
+        }
+        self.ui.dialog = Some(Dialog::ConfirmDelete { count: self.session.with_conversations(&self.session.selection).len(), one: None });
+        true
+    }
+
+    /// Ctrl+Delete deletes the selection for good wherever it is (not into Deleted Items): asked
+    /// first, as deleting from Deleted Items is, unless asked not to. Whether it was asked (and
+    /// the delete waits for the answer).
+    pub(crate) fn ask_before_deleting_for_good(&mut self) -> bool {
+        // (Nothing selected: the command says so itself.)
+        if !self.session.prefs.confirm_permanent_delete || self.session.selected_iter().next().is_none() {
             return false;
         }
         self.ui.dialog = Some(Dialog::ConfirmDelete { count: self.session.with_conversations(&self.session.selection).len(), one: None });
