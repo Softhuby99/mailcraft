@@ -614,24 +614,7 @@ impl MessageRow<'_> {
             item(ui, acts, tl!("Delete"), Action::Run("mail.delete", json!({})));
             ui.separator();
             // Find related, as Outlook's: the conversation, or everything from the sender.
-            crate::menus::submenu(ui, tl!("Find related"), |ui| {
-                let topic = mailcraft_engine::model::thread::base_subject(&m.subject);
-                let searches = [
-                    ("Messages in this conversation", format!("subject:\"{}\"", topic.replace('"', ""))),
-                    ("Messages from sender", format!("from:{}", m.from.email)),
-                ];
-                for (label, query) in searches {
-                    if ui.button(tl!(label)).clicked() {
-                        acts.push(Action::Search(query));
-                        ui.close();
-                    }
-                }
-                // Everything with the sender, of every kind (issue #178).
-                if ui.button(tl!("Everything with sender…")).clicked() {
-                    acts.push(Action::Person(m.from.email.clone()));
-                    ui.close();
-                }
-            });
+            crate::menus::submenu(ui, tl!("Find related"), |ui| super::find_related_items(ui, m, acts));
             crate::organize::context_items(ui, s, t, acts, flags.pinned());
             ui.separator();
             item(ui, acts, tl!("View message source"), Action::Run("message.source", json!({"key": key.to_id()})));

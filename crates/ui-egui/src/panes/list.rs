@@ -15,9 +15,11 @@ use crate::widgets;
 use crate::{Action, Dialog, UiState};
 
 mod columns;
+mod related;
 mod row;
 
 pub(crate) use columns::{ColumnDrag, Columns};
+pub(crate) use related::find_related_items;
 use row::{RowOf, message_row};
 
 /// The tops of the list's rows (date headings and messages), worked out again only when the

@@ -194,6 +194,15 @@ fn mail_item(ui: &mut Ui, s: &Session, t: Tokens, id: &'static str, acts: &mut V
                 }
             });
         }
+        "search.run" => {
+            // Find related, as Outlook's Related: the selected message's conversation, or
+            // everything from its sender, searched for in every folder (as its right-click menu).
+            let m = s.first_selected();
+            let r = widgets::menu_tool_button(ui, Icon::Search, "Find related", &t, m.is_some());
+            if let Some(m) = m {
+                crate::menus::drop_down(&r).show(|ui| crate::list::find_related_items(ui, m, acts));
+            }
+        }
         _ => return false,
     }
     true

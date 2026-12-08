@@ -220,3 +220,39 @@ fn a_button_is_dragged_to_its_place() {
     drag(&ctx, &mut a, from, from + egui::vec2(0.0, 4.0));
     assert!(a.session.prefs.toolbars.is_empty(), "{:?}", a.session.prefs.toolbars);
 }
+
+/// Find related on Home, as Outlook's Related: the selected message's conversation or everything
+/// from its sender, searched for in every folder and shown in the search box, as its right-click
+/// menu has them.
+#[test]
+fn home_finds_related_mail() {
+    let (mut a, _) = app("toolbar-related");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&ctx, &mut a, vec![]);
+    let m = a.session.list.first().map(|m| (**m).clone()).expect("a message");
+    a.run("list.select", json!({"key": m.key.to_id()}));
+    frame(&ctx, &mut a, vec![]);
+    assert!(ribbon_buttons(&ctx, &mut a, SIZE).iter().any(|l| l == "Find related"), "on Home");
+
+    click_named(&ctx, &mut a, "Find related");
+    frame(&ctx, &mut a, vec![]);
+    click_named(&ctx, &mut a, "Messages from sender");
+    frame(&ctx, &mut a, vec![]);
+    let from = format!("from:{}", m.from.email);
+    assert_eq!(a.ui.search_text, from, "shown in the box");
+    assert_eq!(a.session.search.as_ref().map(|(q, _)| q.as_str()), Some(from.as_str()), "searched");
+    assert!(a.session.list.iter().all(|x| x.from.email.eq_ignore_ascii_case(&m.from.email)), "only the sender's");
+
+    // The search's tab came forward, as Outlook's: Home again.
+    a.run("list.select", json!({"key": m.key.to_id()}));
+    click_named(&ctx, &mut a, "Home");
+    frame(&ctx, &mut a, vec![]);
+    click_named(&ctx, &mut a, "Find related");
+    frame(&ctx, &mut a, vec![]);
+    click_named(&ctx, &mut a, "Messages in this conversation");
+    frame(&ctx, &mut a, vec![]);
+    let topic = mailcraft_engine::model::thread::base_subject(&m.subject);
+    assert_eq!(a.ui.search_text, format!("subject:\"{topic}\""));
+    assert!(a.session.list.iter().any(|x| x.key == m.key), "the message itself among them");
+}
