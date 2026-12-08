@@ -22,6 +22,12 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         // Home › Delete
         CommandSpec::new("mail.delete", "Delete", "Home › Delete", delete).key("Delete").params(r#"{"permanent"?: bool}"#).on_selection(has_selection)
             .asks_when(deletes_for_good),
+        // Ctrl+Delete: for good wherever the mail is, not into Deleted Items first (the window
+        // asks first, as it does for deleting from Deleted Items).
+        CommandSpec::new("mail.deletePermanently", "Delete permanently", "Home › Delete", |s, _| delete(s, &json!({"permanent": true})))
+            .key("Mod+Delete")
+            .on_selection(has_selection)
+            .asks(),
         CommandSpec::new("list.rowAction", "A message's own button in the list", "Message list › row", row_action)
             .params(r#"{"key": string, "action": "delete"|"archive"|"flag"|"read"|"pin", "permanent"?: bool (with delete: for good)} (that message alone, what's selected and open kept)"#)
             .asks_when(row_deletes_for_good),

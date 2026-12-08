@@ -120,6 +120,27 @@ fn delete_archive_move_and_permanent_delete() {
     assert_eq!(s.list.len(), 3);
 }
 
+/// Ctrl+Delete (`mail.deletePermanently`) deletes for good from any folder, not into Deleted
+/// Items, with nothing for Undo to put back; agents are asked first.
+#[test]
+fn delete_permanently_skips_deleted_items() {
+    let mut s = sample_session("delete-for-good");
+    let trash = |s: &Session| s.store.as_ref().unwrap().load_folder("sample", "Trash").unwrap().messages.len();
+    let in_trash = trash(&s);
+    assert!(s.run("mail.deletePermanently", &json!({})).is_err(), "nothing selected");
+    let k = key_of(&s, "Sound mix, version 3");
+    s.run("list.select", &k).unwrap();
+    assert_eq!(s.run("mail.deletePermanently", &json!({})).unwrap()["deleted"], 1);
+    assert!(!s.list.iter().any(|m| m.subject == "Sound mix, version 3"));
+    assert_eq!(trash(&s), in_trash, "not into Deleted Items");
+    let _ = s.run("edit.undo", &json!({}));
+    assert!(!s.list.iter().any(|m| m.subject == "Sound mix, version 3"), "gone for good: Undo doesn't bring it back");
+    let reg = s.registry();
+    let spec = reg.get("mail.deletePermanently").unwrap();
+    assert_eq!(spec.shortcut, "Mod+Delete");
+    assert!(spec.asks.is_some_and(|f| f(&s, &json!({}))), "agents are asked first");
+}
+
 /// Issue #1: a message's whole conversation showed above it in the reading pane though the
 /// list wasn't grouped by conversation; as Outlook, it shows only while grouped, and turning
 /// conversations on or off changes the open message at once.
