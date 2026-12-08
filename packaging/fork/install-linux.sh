@@ -31,7 +31,7 @@ fi
 [ "$(uname -m)" = x86_64 ] || fail "es gibt nur einen Build für x86_64, nicht für $(uname -m)."
 command -v curl >/dev/null || fail "curl fehlt: sudo apt install curl"
 
-say "Suche die neueste Version …"
+say "Suche die neueste Version ..."
 # The release's AppImage, whatever its name (with the version or without).
 URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/tags/fork-latest" \
   | grep -o '"browser_download_url": *"[^"]*\.AppImage"' | head -n1 | cut -d'"' -f4) || true
@@ -41,7 +41,7 @@ mkdir -p "$APP_DIR" "$(dirname "$LAUNCHER")" "$(dirname "$DESKTOP")" "$(dirname 
 TMP=$(mktemp "$APP_DIR/download.XXXXXX")
 trap 'rm -f "$TMP"' EXIT
 
-say "Lade MailCraft herunter …"
+say "Lade MailCraft herunter ..."
 curl -fL --progress-bar -o "$TMP" "$URL" || fail "Download fehlgeschlagen. Läuft gerade ein neuer Build? Dann in ein paar Minuten nochmal."
 # A real AppImage is tens of megabytes; an error page is a few bytes.
 [ "$(stat -c %s "$TMP")" -gt 1000000 ] || fail "die heruntergeladene Datei ist zu klein. Läuft gerade ein neuer Build? Dann in ein paar Minuten nochmal."
@@ -49,7 +49,7 @@ chmod 755 "$TMP"
 mv -f "$TMP" "$APPIMAGE"
 trap - EXIT
 
-say "Richte MailCraft ein …"
+say "Richte MailCraft ein ..."
 # Without FUSE an AppImage can't mount itself: it unpacks itself each start instead.
 cat >"$LAUNCHER" <<EOF
 #!/bin/sh
