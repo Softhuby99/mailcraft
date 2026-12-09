@@ -28,6 +28,8 @@ Thanks to Peter Páleník for reviewing the Slovak translation (#410).
 - In the question **Delete permanently?** about mail, **Enter** deletes, as clicking **Delete** does, and **Esc** leaves it.
 - **Shift+Delete** deletes the selected mail for good too, as Ctrl+Delete does (one message or many), asked first; in a text box it still cuts.
 - **Find related** on **Home**, as Outlook's Related: **Messages in this conversation** or **Messages from sender** for the selected message, searched for in every folder, as its right-click menu has them.
+- A web address written out in a message (`https://…`, `www.…`), with no link around it, opens with a click, in plain and formatted mail, and a mail address (`zoe@example.org`) starts a message to it. So does a link in a line with Arabic or Hebrew in it, which showed as a link and did nothing.
+- **All Inboxes** and **All Sent** can each be taken off Favorites: right-click one and choose **Remove from Favorites**. A right-click on the **Favorites** heading brings it back (#408). What leaves Favorites, a folder too, is named in a notice with **Undo**.
 
 ### Changed
 
@@ -40,10 +42,13 @@ Thanks to Peter Páleník for reviewing the Slovak translation (#410).
 - **Keep messages light in the dark theme** (**File › Options › General**) keeps the message you write on a light page too, in dark text, as it will be read, in the main window and in a message's own window (#404).
 - On Windows, MailCraft's installer no longer closes a program to update a file it has open: opened by hand while MailCraft is running, it lists what's open and goes on with **Continue**, and the new version starts once the old one is closed.
 - The Slovak translation reviewed by a native speaker (#410): the strings added since 0.41 use the same words as the rest (*konto*, *údajový súbor*, *hostia*), read right for any number, and no longer assume a gender.
+- In the folder pane, the row or heading you right-click stays highlighted while its menu is open, so it's plain what the menu is for.
+- In the dark theme, a message's pale boxes and highlights (a form's bands, a green or yellow notice) are a dark shade of their own colour, and its light grey parts a dark grey, where pale ones glared and white text on them couldn't be read. Strong colours stay as sent, and black text is as clear as the rest (#419).
 
 ### Fixed
 
 - On a Mac with macOS 26 or later, Chinese shows again, in names, subjects and messages, where it was blank space: Apple now keeps PingFang's letters in a format MailCraft can't draw, so another of the Mac's fonts is used (#411).
+- A link in text the sender gave a colour (a paragraph in black) looks like a link, as in a browser, on screen and printed: it took that colour and looked like the words beside it. A colour the sender gave the link itself stays.
 - On an IMAP server without UIDPLUS, the earlier copies of a draft are removed from Drafts, where each save left one marked deleted, crossed out in other mail programs. Where another program keeps mail marked deleted in Drafts, they go when the draft is sent or deleted, so that mail is left alone while you write.
 - A MailCraft data folder that was moved keeps the `.mailcraft` copies beside the Outlook data files opened in it: the next time MailCraft starts there, each copy says where the folder is now. They looked free to any other data folder.
 - In Arabic and Hebrew, the items of every menu and drop-down list start from the right, where only those that open a submenu did, and so do the File pages: their titles, search box and cards were at the left.
@@ -57,6 +62,15 @@ Thanks to Peter Páleník for reviewing the Slovak translation (#410).
 - On Windows, with one monitor above another, the lower one's maximized window reaches the top of its screen again where the upper one's taskbar hides itself, and at very high scaling (about 400% and up) a maximized window on Windows 10 stays clear of the taskbar.
 - Mail in Bengali, Gujarati, Kannada, Lao, Malayalam, Odia, Punjabi (Gurmukhi), Tamil and Telugu shows its letters on a computer with no font for them, where it showed boxes (the desktop app, about 4.5 MB bigger for it).
 - On Windows, the list of accounts, the rules and MailCraft's other small files are never taken for missing while MailCraft saves them, as could happen with a very busy disk.
+- **Favorites** on the **View** tab shows Favorites expanded: if it had been collapsed, only its heading came back, and the button seemed to do nothing (#408).
+- What a form on a website mails you (its questions in coloured bands, each answer under its own, set in a little) is laid out as in a browser: it was shown as text, with rows of lines between a question and its answer (#419).
+- A coloured bar in a message (a notice in green or yellow) is drawn as a bar, as in a browser: its colour was behind its words alone.
+- A calendar that can't be read the way its account is connected says so in the calendar's side pane, with the way to show it: **Microsoft Graph** for an Outlook.com account read over IMAP, the calendar's secret address (read-only) for Gmail with an app password. It was empty, and nothing said why (#420).
+- **Use Microsoft Graph** keeps the account's events, contacts, tasks, notes and subscribed calendars that are on this computer only: they were thrown away.
+- A subscribed calendar stays when its account's calendar server is changed: it went from the list.
+- A contact with a photo saves to Nextcloud where it was refused (HTTP 415): one first read by MailCraft 0.43 or older, or imported from an older vCard file, was sent with its photo written as vCard 4.0 doesn't allow (#421).
+- A contact with a photo and no email address shows the photo in People, where only its form did (#421).
+- Changing an account's calendar server, or who signs in to it, takes the old server's tasks away with its calendars and contacts, keeping those changed here and not yet sent on this computer: they stayed until the new server's task lists came, and for good where it has none.
 
 ## 0.45.0 - 2026-12-05
 

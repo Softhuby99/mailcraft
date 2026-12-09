@@ -36,6 +36,10 @@ The values live in `crates/ui-egui/src/look/sizes.rs`; the helpers named here ar
   `theme::standing_out`, which keeps 3:1 against the pane in either theme, and what's drawn on it
   takes `theme::ink_on` (`theme::tests::a_servers_calendar_colour_stands_out_in_both_themes`).
 - A destructive button (delete for good, empty, remove, replace) is red, `ButtonKind::Danger`.
+- A message's own colours in the dark theme: a pale box is a dark shade of its hue, a light grey one
+  a little lighter than the pane, a white one the pane's colour; a strong colour (a brand's band, a
+  button) stays. Its text always reads on what it's on
+  (`theme::tests::a_messages_text_reads_in_every_box`).
 - A disabled button looks unavailable (the chrome colour with a border), never like a dark one,
   and what blocks it is said under the field that does.
 
@@ -82,6 +86,8 @@ The values live in `crates/ui-egui/src/look/sizes.rs`; the helpers named here ar
 - Menus and drop-down lists are opened through `crate::menus` (`drop_down`, `right_click`,
   `submenu`, a list's `show_choices`), which start their items from the side the text starts on;
   egui's own calls leave them at the left in Arabic and Hebrew (`menus::tests::every_menu_is_mirrored`).
+- What a right-click menu is for stays lit while the menu is open (`menus::lit`): the pointer is
+  over the menu by then.
 - Up and Down in the message list stop on messages and on collapsed headings; on a heading no
   message is selected, so nothing acts on one out of sight. Left and Right collapse and expand,
   the other way round from right to left.
@@ -155,6 +161,9 @@ The values live in `crates/ui-egui/src/look/sizes.rs`; the helpers named here ar
   away, and a click outside it once nothing is under way.
 
 ## Checking a change
+
+Every view, dialog and typical message is compared with what was saved from the last change
+(`crates/ui-egui/src/tests/snapshots.rs`, which says how to save them again).
 
 A change to the interface is looked at in the real app, light and dark, and in German (the longest
 labels), as well as tested: `crates/ui-egui/src/tests.rs` draws every pane and dialog headless, and
